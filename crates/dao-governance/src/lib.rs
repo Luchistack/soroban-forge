@@ -5841,8 +5841,7 @@ mod tests {
 
     #[test]
     fn supermajority_threshold_exact_and_just_below_and_default() {
-        let (env, token, _token_client, _contract_id, client, accounts, target_id) =
-            fresh_bond!();
+        let (env, token, _token_client, _contract_id, client, accounts, target_id) = fresh_bond!();
         let deps = soroban_sdk::Vec::new(&env);
         let token_sac = soroban_sdk::token::StellarAssetClient::new(&env, &token);
 
@@ -5897,7 +5896,10 @@ mod tests {
         env.ledger()
             .set_timestamp(env.ledger().timestamp() + DURATION + 1);
         client.execute(&p_exact);
-        assert_eq!(client.get_proposal(&p_exact).state, ProposalState::Succeeded);
+        assert_eq!(
+            client.get_proposal(&p_exact).state,
+            ProposalState::Succeeded
+        );
 
         // Just below 60.00% (599 for vs 401 against -> 59.9% < 60.0%)
         let v_for_low = soroban_sdk::Address::generate(&env);
