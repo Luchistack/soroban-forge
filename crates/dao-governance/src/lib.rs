@@ -5868,9 +5868,17 @@ mod tests {
         );
 
         client.veto_proposal(&proposal_id);
-        let vetoed = client.get_proposal(&proposal_id);
-        assert_eq!(vetoed.state, ProposalState::Vetoed);
-        assert_eq!(vetoed.bond_state, BondState::Forfeited);
+        let veto_events_len = env.events().all().events().len();
+        assert!(veto_events_len >= 2);
+
+        assert_eq!(
+            client.get_proposal(&proposal_id).state,
+            ProposalState::Vetoed
+        );
+        assert_eq!(
+            client.get_proposal(&proposal_id).bond_state,
+            BondState::Forfeited
+        );
         assert_eq!(tc.balance(&accounts.deployer), BOND);
         assert_eq!(tc.balance(&contract_id), 0);
         assert_eq!(bond_held(&env, &contract_id), 0);
@@ -5942,5 +5950,69 @@ mod tests {
         let token_strict = Address::generate(&env_strict);
         client_strict.initialize(&token_strict);
         assert!(client_strict.try_veto_proposal(&1).is_err());
+    }
+
+    #[test]
+    fn veto_emits_events_and_rejects_non_guardian_auth() {
+        use soroban_sdk::testutils::{MockAuth, MockAuthInvoke};
+        use soroban_sdk::IntoVal;
+
+        let (env, _token, tc, contract_id, client, accounts, target_id) = fresh_bond!();
+        let guardian = Address::generate(&env);
+        let impostor = Address::generate(&env);
+
+        env.mock_all_auths();
+        client.set_guardian(&Some(guardian.clone()));
+
+        let proposal_id = client.propose(
+            &accounts.user1,
+            &target_id,
+            &Bytes::from_slice(&env, b"veto-me"),
+            &DURATION,
+            &soroban_sdk::Vec::new(&env),
+            &None,
+        );
+        client.vote(&proposal_id, &accounts.user1, &true);
+        env.ledger().set_timestamp(START + DURATION + 1);
+        client.execute(&proposal_id); // Active -> Succeeded
+
+        // Non-guardian / impostor auth is rejected on veto_proposal.
+        env.mock_auths(&[MockAuth {
+            address: &impostor,
+            invoke: &MockAuthInvoke {
+                contract: &contract_id,
+                fn_name: "veto_proposal",
+                args: (proposal_id,).into_val(&env),
+                sub_invokes: &[],
+            },
+        }]);
+        assert!(client.try_veto_proposal(&proposal_id).is_err());
+        assert_eq!(
+            client.get_proposal(&proposal_id).state,
+            ProposalState::Succeeded
+        );
+
+        // Guardian vetoes succeeded proposal with explicit auth and forfeits bond.
+        env.mock_auths(&[MockAuth {
+            address: &guardian,
+            invoke: &MockAuthInvoke {
+                contract: &contract_id,
+                fn_name: "veto_proposal",
+                args: (proposal_id,).into_val(&env),
+                sub_invokes: &[],
+            },
+        }]);
+        client.veto_proposal(&proposal_id);
+        assert!(env.events().all().events().len() >= 2);
+
+        assert_eq!(
+            client.get_proposal(&proposal_id).state,
+            ProposalState::Vetoed
+        );
+        assert_eq!(
+            client.get_proposal(&proposal_id).bond_state,
+            BondState::Forfeited
+        );
+        assert_eq!(tc.balance(&accounts.deployer), BOND);
     }
 }
