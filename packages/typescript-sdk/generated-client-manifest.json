@@ -1,12 +1,7 @@
 {
   "schema": "soroban-forge-generated-clients-v1",
-<<<<<<< HEAD
-  "generatedAt": "2026-12-19T05:15:15.055Z",
-  "generationCommit": "bb8fc94a53ef1a760accbccd0415a6160583283d",
-=======
-  "generatedAt": "2026-12-18T12:25:14.868Z",
-  "generationCommit": "0033b3312033f39bd395b0525e554dd7549810f5",
->>>>>>> upstream/main
+  "generatedAt": "2026-12-23T15:32:31.577Z",
+  "generationCommit": "b56f7c14cab1d017d94a0b6a534741d6fe6d3643",
   "contracts": [
     {
       "crateName": "soroban-forge-escrow",
@@ -39,7 +34,7 @@
       "clientModule": "marketplace",
       "contractVersion": "0.2.1",
       "generatedFiles": {
-        "src/clients/marketplace.ts": "b9108d94fc1bcbaec83b96aa3e69ba32817be6d5f05ec63ff47c241a5dda197d"
+        "src/clients/marketplace.ts": "bd5377b35f09c7cf8ef067f663aee287d9c85aa28ba4d85a7abac2e008c85342"
       },
       "standalonePackage": "marketplace-royalties-client"
     },
@@ -48,7 +43,7 @@
       "clientModule": "subscription",
       "contractVersion": "0.2.1",
       "generatedFiles": {
-        "src/clients/subscription.ts": "7bd3683a4812d002e89c60537c63c4778e747a27c8fb49ed096ba2b5b9119108"
+        "src/clients/subscription.ts": "9e95c77bf6a930032b861d30e0643d5eb896d2331332f2cea1de8d63020c2768"
       },
       "standalonePackage": "subscription-payments-client"
     },
@@ -57,11 +52,7 @@
       "clientModule": "dao",
       "contractVersion": "0.2.1",
       "generatedFiles": {
-<<<<<<< HEAD
-        "src/clients/dao.ts": "8c2faa5aa3c4f0e5268b50c4218613c9befa45147b731bd49f4e155a6ae9b028"
-=======
-        "src/clients/dao.ts": "f5f18bac33a7bd761fc2a86d91853246d632fdff2a2a96cc96feadd27f07d569"
->>>>>>> upstream/main
+        "src/clients/dao.ts": "55fb793b5198abc329705530fdc5ebddc499da67a291a960538bba2434a2044c"
       },
       "standalonePackage": "dao-governance-client"
     }
