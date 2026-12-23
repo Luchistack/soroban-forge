@@ -62,6 +62,9 @@ function escrowId(event: EscrowContractEvent): bigint {
       return event.fields.new_deadline;
     case "ReleaseRequested":
       return event.fields.release_at;
+    case "ArbiterRegistered":
+    case "ArbiterRemoved":
+      return 0n;
     default:
       return event.fields.escrow_id;
   }
@@ -338,6 +341,59 @@ test("marketplace: SaleSettled decodes addresses and amounts", () => {
       gross_amount: 1000n,
       seller_net: 900n,
       royalty_share: 100n,
+    },
+  });
+});
+
+test("marketplace: MaxRoyaltyCapChanged decodes old and new caps", () => {
+  const event = okEvent(
+    decodeMarketplaceEvent(
+      raw(
+        [sym("max_royalty_cap_changed"), addr(1)],
+        map([
+          ["new_cap", u32(700)],
+          ["old_cap", u32(10_000)],
+        ]),
+      ),
+    ),
+  );
+  assert.deepEqual(event, {
+    contract: "marketplace",
+    event: "MaxRoyaltyCapChanged",
+    fields: {
+      collection: contractId(1),
+      old_cap: 10_000,
+      new_cap: 700,
+    },
+  });
+});
+
+test("marketplace: RoyaltyTiersCleared decodes tuple vectors", () => {
+  const oldTiers = xdr.ScVal.scvVec([
+    xdr.ScVal.scvVec([i128(1n), u32(1_000)]),
+    xdr.ScVal.scvVec([i128(1_000n), u32(500)]),
+  ]);
+  const event = okEvent(
+    decodeMarketplaceEvent(
+      raw(
+        [sym("royalty_tiers_cleared"), addr(1)],
+        map([
+          ["old_tiers", oldTiers],
+          ["new_tiers", xdr.ScVal.scvVec([])],
+        ]),
+      ),
+    ),
+  );
+  assert.deepEqual(event, {
+    contract: "marketplace",
+    event: "RoyaltyTiersCleared",
+    fields: {
+      collection: contractId(1),
+      old_tiers: [
+        [1n, 1_000],
+        [1_000n, 500],
+      ],
+      new_tiers: [],
     },
   });
 });

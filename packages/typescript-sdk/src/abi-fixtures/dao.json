@@ -117,6 +117,13 @@
       ]
     },
     {
+      "name": "get_guardian",
+      "inputs": [],
+      "outputs": [
+        "option<address>"
+      ]
+    },
+    {
       "name": "get_proposal",
       "inputs": [
         {
@@ -133,6 +140,26 @@
       "inputs": [],
       "outputs": [
         "u64"
+      ]
+    },
+    {
+      "name": "get_proposal_ids_by_status",
+      "inputs": [
+        {
+          "name": "state",
+          "type": "udt:ProposalState"
+        },
+        {
+          "name": "offset",
+          "type": "u32"
+        },
+        {
+          "name": "limit",
+          "type": "u32"
+        }
+      ],
+      "outputs": [
+        "result<vec<u64>,udt:ForgeError>"
       ]
     },
     {
@@ -185,6 +212,18 @@
       ],
       "outputs": [
         "result<vec<udt:Proposal>,udt:ForgeError>"
+      ]
+    },
+    {
+      "name": "get_proposals_batch",
+      "inputs": [
+        {
+          "name": "proposal_ids",
+          "type": "vec<u64>"
+        }
+      ],
+      "outputs": [
+        "result<vec<udt:ProposalLookupResult>,udt:ForgeError>"
       ]
     },
     {
@@ -311,6 +350,26 @@
       ]
     },
     {
+      "name": "proposals_for_voter",
+      "inputs": [
+        {
+          "name": "voter",
+          "type": "address"
+        },
+        {
+          "name": "cursor",
+          "type": "u32"
+        },
+        {
+          "name": "limit",
+          "type": "u32"
+        }
+      ],
+      "outputs": [
+        "udt:VoterProposalsPage"
+      ]
+    },
+    {
       "name": "propose",
       "inputs": [
         {
@@ -431,6 +490,18 @@
       ]
     },
     {
+      "name": "set_guardian",
+      "inputs": [
+        {
+          "name": "guardian",
+          "type": "option<address>"
+        }
+      ],
+      "outputs": [
+        "result<void,udt:ForgeError>"
+      ]
+    },
+    {
       "name": "set_supermajority_threshold",
       "inputs": [
         {
@@ -460,6 +531,18 @@
         {
           "name": "from",
           "type": "address"
+        }
+      ],
+      "outputs": [
+        "result<void,udt:ForgeError>"
+      ]
+    },
+    {
+      "name": "veto_proposal",
+      "inputs": [
+        {
+          "name": "proposal_id",
+          "type": "u64"
         }
       ],
       "outputs": [
@@ -569,6 +652,16 @@
       ]
     },
     {
+      "name": "GuardianUpdated",
+      "dataFormat": "scSpecEventDataFormatMap",
+      "params": [
+        {
+          "name": "guardian",
+          "type": "option<address>"
+        }
+      ]
+    },
+    {
       "name": "PolicyUpdated",
       "dataFormat": "scSpecEventDataFormatMap",
       "params": [
@@ -583,6 +676,20 @@
         {
           "name": "voting_period",
           "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "ProposalVetoed",
+      "dataFormat": "scSpecEventDataFormatMap",
+      "params": [
+        {
+          "name": "proposal_id",
+          "type": "u64"
+        },
+        {
+          "name": "guardian",
+          "type": "address"
         }
       ]
     },
@@ -787,6 +894,18 @@
         {
           "name": "InvalidState",
           "value": 17
+        },
+        {
+          "name": "TrancheIndexOutOfRange",
+          "value": 18
+        },
+        {
+          "name": "ArbiterNotRegistered",
+          "value": 19
+        },
+        {
+          "name": "ArbiterAlreadyRegistered",
+          "value": 20
         }
       ]
     },
@@ -867,6 +986,24 @@
       ]
     },
     {
+      "kind": "union",
+      "name": "ProposalLookupResult",
+      "variants": [
+        {
+          "name": "Found",
+          "types": [
+            "udt:Proposal"
+          ]
+        },
+        {
+          "name": "Missing",
+          "types": [
+            "u64"
+          ]
+        }
+      ]
+    },
+    {
       "kind": "struct",
       "name": "ProposalSnapshot",
       "fields": [
@@ -910,6 +1047,10 @@
         },
         {
           "name": "Cancelled",
+          "types": []
+        },
+        {
+          "name": "Vetoed",
           "types": []
         }
       ]
@@ -995,6 +1136,24 @@
           "type": "i128"
         }
       ]
+    },
+    {
+      "kind": "struct",
+      "name": "VoterProposalsPage",
+      "fields": [
+        {
+          "name": "ids",
+          "type": "vec<u64>"
+        },
+        {
+          "name": "next_cursor",
+          "type": "option<u32>"
+        },
+        {
+          "name": "total",
+          "type": "u32"
+        }
+      ]
     }
   ],
   "errors": [
@@ -1065,6 +1224,18 @@
     {
       "name": "InvalidState",
       "code": 17
+    },
+    {
+      "name": "TrancheIndexOutOfRange",
+      "code": 18
+    },
+    {
+      "name": "ArbiterNotRegistered",
+      "code": 19
+    },
+    {
+      "name": "ArbiterAlreadyRegistered",
+      "code": 20
     }
   ]
 }
